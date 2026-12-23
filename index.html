@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Para Paula</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#86302D">
+<meta property="og:title" content="Para Paula">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2386302D'/><path d='M12 9v14l11-7z' fill='%23DDD6C9'/></svg>">
+<link rel="preload" href="fuentes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Instrumento;src:url(fuentes/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Instrumento;font-style:italic;src:url(fuentes/instrument-serif-latin-400-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Firma;src:url(fuentes/firma.woff2) format("woff2");font-display:swap}
+:root{--rojo:#86302D;--crema:#DDD6C9;--blanco:#F5F1EA;--negro:#241F1D;--gris:#5A534D;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{background:var(--rojo);-webkit-text-size-adjust:100%}
+body{font-family:Instrumento,Georgia,serif;color:var(--blanco);background:var(--rojo) url(img/fondo.jpg) 0 0/320px;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body.apagado{overflow:hidden;height:100vh;height:100svh;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:6px}
+
+/* ---- Pantalla 1: reproductor. Todo escala con el ancho de la tarjeta (28em) ---- */
+.inicio{position:relative;overflow:hidden;height:100vh;height:100svh;min-height:430px;font-size:min(calc(72vw/28),calc(43vh/28),12.5px);font-size:min(calc(72vw/28),calc(43svh/28),12.5px);display:grid;grid-template-rows:1fr auto 1fr;justify-items:center}
+.saludo{align-self:center;font-size:2.75em;line-height:1.08;text-align:center;font-weight:400;padding-top:env(safe-area-inset-top)}
+.reproductor{position:relative;width:28em}
+.tarjeta{position:relative;z-index:1;width:28em;padding:1.7em 2.3em 2em;border-radius:1.7em;background:var(--crema) url(img/papel.jpg) 0 0/200px;color:var(--rojo);box-shadow:0 .1em 0 #fff8 inset,0 -.1em 0 #0001 inset,0 .3em .5em #2a080666,0 1.4em 2.8em #2a080655}
+.tarjeta h1{font-weight:400;font-size:2.7em;line-height:1.1;text-align:center;margin-bottom:.42em}
+.ventana{position:relative;aspect-ratio:3/4;border-radius:.9em;overflow:hidden;background:#2b2928;box-shadow:0 0 0 .12em #b9b1a2,0 .15em 0 .1em #fff9;touch-action:pan-y}
+.ventana img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--a,50% 50%);opacity:0;transition:opacity 1.1s ease;-webkit-user-drag:none;user-select:none}
+.ventana img.ver{opacity:1}
+.ventana img.pan{animation:pan 5.6s ease-in-out both}
+.pausa .ventana img.pan{animation-play-state:paused}
+@keyframes pan{0%,8%{object-position:var(--a)}92%,100%{object-position:var(--b)}}
+.vidrio{position:absolute;inset:0;background:linear-gradient(118deg,#ffffff2b 0,#ffffff0d 44%,#0000 44.3%),linear-gradient(#383533,#232120);transition:opacity 1.3s ease;pointer-events:none}
+.ventana::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 .25em .7em #0007 inset;pointer-events:none}
+.controles{display:flex;justify-content:center;align-items:center;gap:1.6em;margin-top:1em}
+.controles button{width:4.6em;height:4.6em;display:grid;place-items:center;border-radius:50%}
+.controles svg{width:2.7em;height:2.7em;fill:currentColor}
+#play{position:relative;transition:background .5s,color .5s}
+#play svg{width:3em;height:3em}
+#play .p2,.sonando #play .p1{display:none}.sonando #play .p2{display:block}
+.apagado #play{background:var(--rojo);color:var(--blanco)}
+.apagado #play::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 .1em var(--rojo);animation:latido 2s ease-out infinite}
+@keyframes latido{0%{transform:scale(1);opacity:.75}80%,100%{transform:scale(1.3);opacity:0}}
+.leyenda{display:grid;text-align:center;font-size:1.75em;line-height:1.25;margin-top:.15em}
+.leyenda span{grid-area:1/1;transition:opacity .8s}
+.leyenda .cancion{font-style:italic}
+.barra{height:.22em;margin-top:1.1em;border-radius:1em;background:#86302d40;position:relative}
+.barra i{position:absolute;left:0;top:0;height:100%;width:100%;border-radius:inherit;background:var(--rojo);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.barra b{position:absolute;top:50%;left:calc(var(--p,0)*100%);width:1.1em;height:1.1em;margin:-.55em;border-radius:50%;background:var(--rojo)}
+.bajar{align-self:center;width:5em;height:5em;display:grid;place-items:center;position:relative;z-index:2}
+.bajar svg{width:2.2em;height:3.6em;fill:none;stroke:var(--blanco);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;animation:baja 2.2s ease-in-out infinite}
+@keyframes baja{50%{transform:translateY(.55em)}}
+.cables{position:absolute;overflow:visible;pointer-events:none;filter:drop-shadow(.25em .5em .35em #2a080680)}
+.reproductor .cables{left:0;top:0;width:28em;height:48em}
+
+/* Lo que se enciende al dar play */
+.saludo,.bajar{transition:opacity 1.4s ease .5s,translate 1.4s ease .5s}
+.apagado .saludo,.apagado .bajar{opacity:0;translate:0 .5em;visibility:hidden}
+.apagado .cancion{opacity:0}
+body:not(.apagado) .dale{opacity:0}
+body:not(.apagado) .vidrio{opacity:0}
+
+/* ---- Pantalla 2: entrada ---- */
+.invitacion{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;display:grid;align-content:center;justify-items:center;padding:28px 0 max(150px,calc(120px + env(safe-area-inset-bottom)))}
+.entrada{position:relative;z-index:1;width:min(84vw,380px);filter:drop-shadow(0 3px 4px #2a080655) drop-shadow(0 14px 20px #2a080650);text-align:center}
+.parte{background:var(--crema) url(img/papel.jpg) 0 0/200px;color:var(--gris);padding:26px 22px 24px;font-size:clamp(20px,5.4vw,23px);line-height:1.22}
+.arriba{border-radius:18px 18px 0 0;-webkit-mask:radial-gradient(circle 13px at 0 100%,#0000 12.5px,#000 13px) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 100%,#0000 12.5px,#000 13px) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 100%,#0000 12.5px,#000 13px) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 100%,#0000 12.5px,#000 13px) 100% 0/51% 100% no-repeat}
+.abajo{position:relative;border-radius:0 0 18px 18px;margin-top:-.5px;-webkit-mask:radial-gradient(circle 13px at 0 0,#0000 12.5px,#000 13px) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,#0000 12.5px,#000 13px) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 0,#0000 12.5px,#000 13px) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,#0000 12.5px,#000 13px) 100% 0/51% 100% no-repeat}
+.abajo::before{content:"";position:absolute;left:22px;right:22px;top:-1px;height:2px;background:repeating-linear-gradient(90deg,#8d857b 0 7px,#0000 7px 13px)}
+.entrada h2{font-weight:400;color:var(--rojo);font-size:clamp(40px,12vw,52px);line-height:.96;margin-bottom:.34em;text-wrap:balance}
+.entrada .artista{display:block;color:var(--negro);font-weight:400;font-size:clamp(36px,10.4vw,44px);line-height:1.1;margin-top:.08em;white-space:nowrap}
+.entrada p+p{margin-top:.65em}
+.fecha{color:var(--negro);font-size:clamp(32px,9.2vw,39px);line-height:1.06}
+.entrada .fecha+p{margin-top:.35em}
+.entrada .firma{margin-top:.75em;color:var(--rojo);font-style:italic}
+.firma span{display:block;font:400 1.75em/1.2 Firma,cursive}
+.invitacion .cables{left:50%;bottom:0;width:390px;height:230px;margin-left:-195px;filter:drop-shadow(3px 5px 4px #2a080680)}
+
+/* Aparición suave al bajar */
+.js .sube{opacity:0;translate:0 14px;transition:opacity .9s ease var(--d,0s),translate .9s ease var(--d,0s)}
+.js .visto .sube{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body class="apagado">
+<script>document.documentElement.classList.add('js')</script>
+
+<!-- Piezas del auricular -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="g1" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#f4f2ef"/><stop offset=".78" stop-color="#d5d1cc"/><stop offset="1" stop-color="#a8a39d"/></radialGradient>
+    <linearGradient id="g2"><stop offset="0" stop-color="#c9c5bf"/><stop offset=".25" stop-color="#fff"/><stop offset=".6" stop-color="#f1efec"/><stop offset="1" stop-color="#b3aea8"/></linearGradient>
+    <linearGradient id="g3" x2="1" y2="1"><stop offset="0" stop-color="#77716c"/><stop offset="1" stop-color="#3c3835"/></linearGradient>
+    <radialGradient id="g4" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#efedea"/><stop offset="1" stop-color="#d3cfca"/></radialGradient>
+    <!-- cabeza en 0,0; el cable sale en 0,98 -->
+    <g id="auri">
+      <path d="M-3 78h6l-.8 20h-4.4z" fill="url(#g2)"/>
+      <path d="M-7.5 6C-7 34-6.2 60-5.6 76q.3 5 5.6 5t5.6-5C6.2 60 7 34 7.5 6z" fill="url(#g2)"/>
+      <path d="M-5.7 71.5q5.7 2 11.4 0" fill="none" stroke="#b9b4ae" stroke-width=".7"/>
+      <ellipse cx="-1" cy="0" rx="20.5" ry="19.5" fill="url(#g1)"/>
+      <ellipse cx="-5.5" cy="-1.5" rx="13.2" ry="14.2" fill="url(#g4)" stroke="#c4bfb9" stroke-width=".6"/>
+      <rect x="-12.5" y="-5" width="13" height="6.4" rx="3.2" transform="rotate(-14 -6 -2)" fill="url(#g3)"/>
+      <ellipse cx="-9" cy="-11" rx="5" ry="2" transform="rotate(-24 -9 -11)" fill="#fff" opacity=".9"/>
+    </g>
+    <g id="remoto">
+      <rect x="-3" y="-41" width="6" height="82" rx="2.4" fill="url(#g2)"/>
+      <rect x="-6.4" y="-31" width="12.8" height="62" rx="5" fill="url(#g2)"/>
+      <rect x="-3.4" y="-23" width="6.8" height="46" rx="3.4" fill="#f7f5f2" stroke="#c9c4be" stroke-width=".6"/>
+      <path d="M-1.6-15h3.2M0-16.6v3.2M-1.6 15h3.2" stroke="#aaa59f" stroke-width=".8"/>
+    </g>
+  </defs>
+</svg>
+
+<main>
+<section class="inicio" aria-label="Reproductor">
+  <p class="saludo">Juana y Ariel tienen<br>algo para vos.</p>
+  <div class="reproductor">
+    <svg class="cables" viewBox="0 0 280 480" aria-hidden="true">
+      <g fill="none" stroke-linecap="round">
+        <g id="c1"><path d="M-900-420C-420-160-40-60-29 84M-27 166C-24 260-96 330-72 410-54 462 10 452 60 440"/><path d="M309 262C310 340 352 372 420 420 560 520 760 560 1000 640"/></g>
+      </g>
+      <use href="#remoto" transform="translate(-28 125) rotate(-1)"/>
+      <use href="#auri" transform="translate(310 166) rotate(1)"/>
+    </svg>
+    <div class="tarjeta">
+      <h1>Para Paula</h1>
+      <div class="ventana" id="ventana" role="img" aria-label="Nuestras fotos"><div class="vidrio"></div></div>
+      <div class="controles">
+        <button id="ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="M11.6 6.2v11.6L2.6 12zM21 6.2v11.6L12 12z"/></svg></button>
+        <button id="play" aria-label="Reproducir"><svg class="p1" viewBox="0 0 24 24"><path d="M7.6 4.8v14.4L19.4 12z"/></svg><svg class="p2" viewBox="0 0 24 24"><path d="M6 4.6h4.2v14.8H6zM13.8 4.6H18v14.8h-4.2z"/></svg></button>
+        <button id="sig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="M12.4 6.2v11.6l9-5.8zM3 6.2v11.6l9-5.8z"/></svg></button>
+      </div>
+      <p class="leyenda"><span class="dale">Dale play</span><span class="cancion">Mi persona favorita</span></p>
+      <div class="barra" id="barra"><i></i><b></b></div>
+    </div>
+  </div>
+  <button class="bajar" id="bajar" aria-label="Ver la invitación"><svg viewBox="0 0 22 36"><path d="M11 2v31M3 25l8 8 8-8"/></svg></button>
+</section>
+
+<section class="invitacion" id="invitacion" aria-label="Invitación">
+  <svg class="cables" viewBox="0 0 390 230" aria-hidden="true">
+    <g fill="none" stroke-linecap="round"><g id="c2"><path d="M-900-60C-500 120-130 215 20 172 80 154 122 184 176 175"/></g></g>
+    <use href="#auri" transform="translate(272 158) rotate(80)"/>
+  </svg>
+  <div class="entrada">
+    <div class="parte arriba">
+      <h2 class="sube">¿Venís con nosotros?</h2>
+      <p class="sube" style="--d:.15s">Cada foto es un pedacito de nuestra historia. Queremos sumar una más, cantando juntos.</p>
+      <p class="sube" style="--d:.3s">Te invitamos al recital de <strong class="artista">Alejandro Sanz</strong></p>
+    </div>
+    <div class="parte abajo">
+      <p class="fecha sube" style="--d:.45s">Sábado 13 de marzo<br>de 2027</p>
+      <p class="sube" style="--d:.55s">Estadio Mario Alberto Kempes,<br>Córdoba</p>
+      <p class="firma sube" style="--d:.7s">Te queremos,<span>Juana y Ariel</span></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<audio id="audio" src="cancion.mp3" preload="auto" loop></audio>
+
+<script>
+/* ===== Para ajustar =====
+   SEGUNDOS: cuánto dura cada foto.
+   FOTOS: archivo y encuadre. "a" es el encuadre; si hay "b", la foto se recorre despacio de a hasta b. */
+const SEGUNDOS = 5;
+const FOTOS = [
+  {src:'fotos/01.jpg', a:'50% 0%',  b:'50% 100%'},
+  {src:'fotos/02.jpg', a:'0% 50%',  b:'100% 50%'},
+  {src:'fotos/03.jpg', a:'50% 50%'},
+  {src:'fotos/04.jpg', a:'88% 50%'},
+  {src:'fotos/05.jpg', a:'50% 45%', b:'50% 100%'},
+  {src:'fotos/06.jpg', a:'50% 22%', b:'50% 78%'},
+  {src:'fotos/07.jpg', a:'50% 50%'},
+  {src:'fotos/08.jpg', a:'50% 50%'}
+];
+
+const $ = id => document.getElementById(id), body = document.body, audio = $('audio'), ventana = $('ventana');
+
+// cables: borde gris, cuerpo blanco y brillo
+for (const id of ['c1','c2']) {
+  const g = $(id), capas = [['#aaa49d',4.6],['#efece8',3.6],['#fff',1.3]];
+  const d = [...g.children];
+  g.innerHTML = '';
+  for (const [color, ancho] of capas) for (const p of d) {
+    const c = p.cloneNode(); c.setAttribute('stroke', color); c.setAttribute('stroke-width', ancho); g.append(c);
+  }
+}
+
+const imgs = FOTOS.map(f => {
+  const i = new Image(); i.alt = ''; i.draggable = false; i.src = f.src;
+  i.style.setProperty('--a', f.a); if (f.b) i.style.setProperty('--b', f.b);
+  ventana.prepend(i); return i;
+});
+
+let k = -1, resta = 0, antes = 0, sonando = false;
+function foto(n) {
+  const v = imgs[k]; k = (n + imgs.length) % imgs.length;
+  if (v && v !== imgs[k]) { v.classList.remove('ver'); setTimeout(() => { if (v !== imgs[k]) v.classList.remove('pan'); }, 1200); }
+  const i = imgs[k]; i.classList.remove('pan'); void i.offsetWidth;
+  if (FOTOS[k].b) i.classList.add('pan');
+  i.classList.add('ver'); resta = SEGUNDOS * 1000;
+}
+function cuadro(t) {
+  if (sonando) {
+    // no avanza si la próxima foto todavía no terminó de cargar
+    resta -= Math.min(t - antes, 250);
+    if (resta <= 0 && imgs[(k + 1) % imgs.length].complete) foto(k + 1);
+    if (audio.duration) $('barra').style.setProperty('--p', audio.currentTime / audio.duration);
+  }
+  antes = t; requestAnimationFrame(cuadro);
+}
+requestAnimationFrame(cuadro);
+
+function estado(s) {
+  sonando = s; body.classList.toggle('sonando', s); body.classList.toggle('pausa', !s);
+  $('play').setAttribute('aria-label', s ? 'Pausar' : 'Reproducir');
+}
+function tocar() {
+  if (body.classList.contains('apagado')) { body.classList.remove('apagado'); foto(0); }
+  estado(true);
+  const p = audio.play(); if (p) p.catch(() => {});   // si el audio falla, las fotos siguen
+}
+function pausar() { audio.pause(); estado(false); }
+
+// Primer toque: en cualquier parte de la pantalla
+body.addEventListener('click', e => {
+  if (body.classList.contains('apagado')) { e.stopImmediatePropagation(); e.preventDefault(); tocar(); }
+}, true);
+$('play').onclick = () => sonando ? pausar() : tocar();
+$('ant').onclick = () => foto(k - 1);
+$('sig').onclick = () => foto(k + 1);
+$('bajar').onclick = () => $('invitacion').scrollIntoView({behavior: 'smooth'});
+
+// Deslizar las fotos con el dedo
+let x0 = null, y0 = 0;
+ventana.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
+ventana.addEventListener('touchend', e => {
+  if (x0 === null || body.classList.contains('apagado')) return;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+  if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) foto(k + (dx < 0 ? 1 : -1));
+});
+
+// Si sale de la página o bloquea el teléfono, se pausa
+document.addEventListener('visibilitychange', () => { if (document.hidden && sonando) pausar(); });
+
+// La entrada aparece al bajar
+if ('IntersectionObserver' in window) {
+  const o = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('visto'); o.disconnect(); } }, {threshold: .25});
+  o.observe($('invitacion'));
+} else $('invitacion').classList.add('visto');
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+</script>
+</body>
+</html>
